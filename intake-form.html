@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronFuel — Client Intake Form</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --rust: #C84B2F; --rust-dark: #A33A20;
+      --steel: #1C2B3A; --concrete: #2E3D4E;
+      --dust: #F0EBE3; --chalk: #FAFAF8;
+      --mid: #7A8C9A; --white: #FFFFFF;
+      --border: #DDD8D0;
+    }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--dust);
+      color: var(--steel); min-height: 100vh;
+    }
+
+    header {
+      background: var(--steel);
+      padding: 20px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900; font-size: 1.4rem;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--white);
+    }
+    .logo span { color: var(--rust); }
+    .form-label-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .form-wrapper {
+      max-width: 760px; margin: 48px auto;
+      padding: 0 20px 80px;
+    }
+
+    .form-header { margin-bottom: 36px; }
+    .form-header h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.4rem; font-weight: 900;
+      text-transform: uppercase; line-height: 1.05;
+      color: var(--steel); margin-bottom: 8px;
+    }
+    .form-header p { font-size: 0.95rem; color: var(--mid); line-height: 1.6; }
+
+    /* progress bar */
+    .progress-bar {
+      display: flex; gap: 4px; margin-bottom: 36px;
+    }
+    .prog-seg {
+      height: 4px; flex: 1; background: var(--border);
+      border-radius: 2px; transition: background 0.3s;
+    }
+    .prog-seg.active { background: var(--rust); }
+
+    /* step labels */
+    .step-indicator {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--rust); margin-bottom: 6px;
+    }
+    .step-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.4rem; font-weight: 900;
+      text-transform: uppercase; color: var(--steel);
+      margin-bottom: 28px;
+    }
+
+    /* cards / steps */
+    .step-card {
+      background: var(--white);
+      border-top: 3px solid var(--rust);
+      padding: 36px;
+      display: none;
+    }
+    .step-card.active { display: block; }
+
+    /* fields */
+    .field { margin-bottom: 24px; }
+    label {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--steel); margin-bottom: 8px;
+    }
+    label .req { color: var(--rust); }
+    .hint { font-family: 'Barlow', sans-serif; font-size: 0.78rem; color: var(--mid); font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 2px; display: block; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 2px; background: var(--chalk);
+      font-family: 'Barlow', sans-serif; font-size: 0.95rem;
+      color: var(--steel); outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--rust); background: var(--white); }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* chip selects */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 2px; background: var(--chalk);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.15s; color: var(--steel);
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--rust); color: var(--rust); }
+    .chip.selected { background: var(--rust); border-color: var(--rust); color: var(--white); }
+
+    /* scale */
+    .scale-row { display: flex; gap: 6px; }
+    .scale-btn {
+      flex: 1; padding: 10px 4px; text-align: center;
+      border: 1.5px solid var(--border); border-radius: 2px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      background: var(--chalk); color: var(--steel);
+      transition: all 0.15s;
+    }
+    .scale-btn:hover { border-color: var(--rust); }
+    .scale-btn.selected { background: var(--rust); border-color: var(--rust); color: var(--white); }
+    .scale-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+    .scale-labels span { font-size: 0.72rem; color: var(--mid); }
+
+    /* nav buttons */
+    .btn-row {
+      display: flex; gap: 12px; margin-top: 32px; justify-content: flex-end;
+    }
+    .btn-back {
+      padding: 12px 24px;
+      border: 1.5px solid var(--border); background: transparent;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 0.9rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--mid); cursor: pointer;
+      border-radius: 2px; transition: all 0.2s;
+    }
+    .btn-back:hover { border-color: var(--steel); color: var(--steel); }
+    .btn-next {
+      padding: 12px 32px;
+      background: var(--rust); color: var(--white); border: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 0.9rem; letter-spacing: 0.08em;
+      text-transform: uppercase; border-radius: 2px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-next:hover { background: var(--rust-dark); }
+
+    /* summary card */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .summary-item { background: var(--chalk); padding: 16px 20px; }
+    .summary-key {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--mid); margin-bottom: 4px;
+    }
+    .summary-val { font-size: 0.95rem; color: var(--steel); font-weight: 500; }
+
+    /* complete screen */
+    .complete-screen {
+      display: none; text-align: center; padding: 60px 20px;
+    }
+    .complete-screen.active { display: block; }
+    .complete-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .complete-screen h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 900; text-transform: uppercase;
+      color: var(--steel); margin-bottom: 12px;
+    }
+    .complete-screen p { color: var(--mid); font-size: 0.95rem; line-height: 1.65; max-width: 420px; margin: 0 auto 24px; }
+    .complete-screen .btn-next { display: inline-block; }
+
+    /* print button */
+    .print-btn {
+      display: none;
+      padding: 10px 20px; border: 1.5px solid var(--border);
+      background: transparent; color: var(--mid);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 0.8rem; letter-spacing: 0.1em;
+      text-transform: uppercase; border-radius: 2px; cursor: pointer;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 16px 20px; }
+      .step-card { padding: 24px 20px; }
+      .row-2, .row-3, .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      header, .btn-row, .progress-bar, .step-indicator { display: none !important; }
+      .step-card { display: block !important; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Iron<span>Fuel</span></div>
+  <span class="form-label-tag">Client Intake</span>
+</header>
+
+<div class="form-wrapper">
+
+  <div class="form-header">
+    <h1>Let's Build Your Plan</h1>
+    <p>Takes about 4 minutes. The more honest you are, the better your plan will be.</p>
+  </div>
+
+  <div class="progress-bar" id="progressBar">
+    <div class="prog-seg active"></div>
+    <div class="prog-seg"></div>
+    <div class="prog-seg"></div>
+    <div class="prog-seg"></div>
+    <div class="prog-seg"></div>
+  </div>
+
+  <!-- STEP 1: BASICS -->
+  <div class="step-card active" id="step1">
+    <div class="step-indicator">Step 1 of 5</div>
+    <div class="step-title">The Basics</div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>First Name <span class="req">*</span></label>
+        <input type="text" id="fname" placeholder="e.g. Mike" />
+      </div>
+      <div class="field">
+        <label>Last Name</label>
+        <input type="text" id="lname" placeholder="e.g. Torres" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Email <span class="req">*</span></label>
+      <input type="email" id="email" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label>Phone <span class="hint">For check-ins via text</span></label>
+      <input type="tel" id="phone" placeholder="(509) 555-0000" />
+    </div>
+    <div class="row-3">
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 34" min="16" max="80" />
+      </div>
+      <div class="field">
+        <label>Height</label>
+        <input type="text" id="height" placeholder="e.g. 5'10&quot;" />
+      </div>
+      <div class="field">
+        <label>Weight (lbs)</label>
+        <input type="number" id="weight" placeholder="e.g. 195" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-next" onclick="nextStep(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: WORK -->
+  <div class="step-card" id="step2">
+    <div class="step-indicator">Step 2 of 5</div>
+    <div class="step-title">Your Work</div>
+
+    <div class="field">
+      <label>What's your trade / job? <span class="req">*</span></label>
+      <div class="chip-group" id="tradeChips">
+        <div class="chip" onclick="toggleChip(this, 'trade')">Framing / Carpentry</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Concrete / Masonry</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Electrical</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Plumbing</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">HVAC</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Roofing</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Heavy Equipment</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Landscaping</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">General Labor</div>
+        <div class="chip" onclick="toggleChip(this, 'trade')">Other</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How many hours a day are you physically active on the job?</label>
+      <select id="jobHours">
+        <option value="">Select...</option>
+        <option>Less than 4 hours</option>
+        <option>4–6 hours</option>
+        <option>6–8 hours</option>
+        <option>8–10 hours</option>
+        <option>10+ hours</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>How many days a week do you work?</label>
+      <div class="chip-group" id="daysChips">
+        <div class="chip" onclick="toggleChip(this, 'days')">3 days</div>
+        <div class="chip" onclick="toggleChip(this, 'days')">4 days</div>
+        <div class="chip" onclick="toggleChip(this, 'days')">5 days</div>
+        <div class="chip" onclick="toggleChip(this, 'days')">6 days</div>
+        <div class="chip" onclick="toggleChip(this, 'days')">7 days</div>
+        <div class="chip" onclick="toggleChip(this, 'days')">Varies</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Typical shift start time</label>
+      <div class="chip-group">
+        <div class="chip" onclick="toggleChip(this, 'shift')">Before 5am</div>
+        <div class="chip" onclick="toggleChip(this, 'shift')">5–6am</div>
+        <div class="chip" onclick="toggleChip(this, 'shift')">6–7am</div>
+        <div class="chip" onclick="toggleChip(this, 'shift')">7–8am</div>
+        <div class="chip" onclick="toggleChip(this, 'shift')">After 8am</div>
+        <div class="chip" onclick="toggleChip(this, 'shift')">Night shift</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(2)">← Back</button>
+      <button class="btn-next" onclick="nextStep(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: HEALTH & GOALS -->
+  <div class="step-card" id="step3">
+    <div class="step-indicator">Step 3 of 5</div>
+    <div class="step-title">Health & Goals</div>
+
+    <div class="field">
+      <label>What's your main goal? <span class="req">*</span></label>
+      <div class="chip-group">
+        <div class="chip" onclick="toggleChip(this, 'goal')">Lose weight</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">Build strength</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">More energy at work</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">Faster recovery</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">Reduce joint pain</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">Eat better overall</div>
+        <div class="chip" onclick="toggleChip(this, 'goal')">Stay healthy long term</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How's your energy by end of shift?</label>
+      <div class="scale-row" id="energyScale">
+        <div class="scale-btn" onclick="selectScale(this, 'energy')">1</div>
+        <div class="scale-btn" onclick="selectScale(this, 'energy')">2</div>
+        <div class="scale-btn" onclick="selectScale(this, 'energy')">3</div>
+        <div class="scale-btn" onclick="selectScale(this, 'energy')">4</div>
+        <div class="scale-btn" onclick="selectScale(this, 'energy')">5</div>
+      </div>
+      <div class="scale-labels"><span>Completely drained</span><span>Still going strong</span></div>
+    </div>
+
+    <div class="field">
+      <label>How's your recovery between shifts?</label>
+      <div class="scale-row" id="recoveryScale">
+        <div class="scale-btn" onclick="selectScale(this, 'recovery')">1</div>
+        <div class="scale-btn" onclick="selectScale(this, 'recovery')">2</div>
+        <div class="scale-btn" onclick="selectScale(this, 'recovery')">3</div>
+        <div class="scale-btn" onclick="selectScale(this, 'recovery')">4</div>
+        <div class="scale-btn" onclick="selectScale(this, 'recovery')">5</div>
+      </div>
+      <div class="scale-labels"><span>Body never fully recovers</span><span>Feel great next day</span></div>
+    </div>
+
+    <div class="field">
+      <label>Any injuries, pain, or physical limitations?</label>
+      <textarea id="injuries" placeholder="e.g. Bad left knee, lower back tightness most mornings..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(3)">← Back</button>
+      <button class="btn-next" onclick="nextStep(3)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: NUTRITION -->
+  <div class="step-card" id="step4">
+    <div class="step-indicator">Step 4 of 5</div>
+    <div class="step-title">Food & Nutrition</div>
+
+    <div class="field">
+      <label>How would you describe your diet right now?</label>
+      <div class="chip-group">
+        <div class="chip" onclick="toggleChip(this, 'diet')">Whatever's fast / easy</div>
+        <div class="chip" onclick="toggleChip(this, 'diet')">Mostly home-cooked</div>
+        <div class="chip" onclick="toggleChip(this, 'diet')">Lots of fast food</div>
+        <div class="chip" onclick="toggleChip(this, 'diet')">I skip meals often</div>
+        <div class="chip" onclick="toggleChip(this, 'diet')">Fairly healthy</div>
+        <div class="chip" onclick="toggleChip(this, 'diet')">Protein-focused</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Where do you usually eat on a workday?</label>
+      <div class="chip-group">
+        <div class="chip" onclick="toggleChip(this, 'eatwhere')">Pack my own food</div>
+        <div class="chip" onclick="toggleChip(this, 'eatwhere')">Fast food / drive-thru</div>
+        <div class="chip" onclick="toggleChip(this, 'eatwhere')">Convenience store</div>
+        <div class="chip" onclick="toggleChip(this, 'eatwhere')">Skip lunch</div>
+        <div class="chip" onclick="toggleChip(this, 'eatwhere')">Varies</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Any dietary restrictions or preferences?</label>
+      <div class="chip-group">
+        <div class="chip" onclick="toggleChip(this, 'restrict')">No restrictions</div>
+        <div class="chip" onclick="toggleChip(this, 'restrict')">No pork</div>
+        <div class="chip" onclick="toggleChip(this, 'restrict')">Gluten-free</div>
+        <div class="chip" onclick="toggleChip(this, 'restrict')">Dairy-free</div>
+        <div class="chip" onclick="toggleChip(this, 'restrict')">Vegetarian</div>
+        <div class="chip" onclick="toggleChip(this, 'restrict')">Allergies</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How much water do you drink daily?</label>
+      <select id="water">
+        <option value="">Select...</option>
+        <option>Barely any — mostly coffee/soda</option>
+        <option>1–2 bottles (16–32 oz)</option>
+        <option>3–4 bottles (48–64 oz)</option>
+        <option>5+ bottles (80+ oz)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Anything else about your eating habits we should know?</label>
+      <textarea id="foodNotes" placeholder="e.g. I eat a huge breakfast but nothing until dinner..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(4)">← Back</button>
+      <button class="btn-next" onclick="nextStep(4)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: REVIEW & SUBMIT -->
+  <div class="step-card" id="step5">
+    <div class="step-indicator">Step 5 of 5</div>
+    <div class="step-title">Review & Submit</div>
+
+    <div id="summaryGrid" class="summary-grid" style="margin-bottom: 24px;"></div>
+
+    <div class="field">
+      <label>Anything else you want us to know?</label>
+      <textarea id="extraNotes" placeholder="Goals, concerns, past experience with fitness programs, anything..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(5)">← Back</button>
+      <button class="btn-next" onclick="submitForm()">Submit My Intake ✓</button>
+    </div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="complete-screen" id="completeScreen">
+    <div class="complete-icon">💪</div>
+    <h2>You're All Set</h2>
+    <p>Your intake has been submitted. Expect your personalized plan within 24–48 hours. We'll reach out at the contact info you provided.</p>
+    <button class="btn-next" onclick="window.print()">Print / Save a Copy</button>
+  </div>
+
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  const chipSelections = {};
+  const scaleSelections = {};
+
+  function toggleChip(el, group) {
+    const isMulti = ['tradeChips', 'daysChips'].includes(group);
+    // single-select by default
+    const siblings = el.parentElement.querySelectorAll('.chip');
+    siblings.forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    chipSelections[group] = el.textContent;
+  }
+
+  function selectScale(el, group) {
+    const siblings = el.parentElement.querySelectorAll('.scale-btn');
+    siblings.forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    scaleSelections[group] = el.textContent;
+  }
+
+  function updateProgress(step) {
+    const segs = document.querySelectorAll('.prog-seg');
+    segs.forEach((s, i) => {
+      s.classList.toggle('active', i < step);
+    });
+  }
+
+  function nextStep(current) {
+    // basic validation for step 1
+    if (current === 1) {
+      const fname = document.getElementById('fname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if (!fname || !email) {
+        alert('Please fill in your name and email to continue.');
+        return;
+      }
+    }
+    document.getElementById('step' + current).classList.remove('active');
+    currentStep = current + 1;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (currentStep === 5) buildSummary();
+  }
+
+  function prevStep(current) {
+    document.getElementById('step' + current).classList.remove('active');
+    currentStep = current - 1;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSummary() {
+    const items = [
+      { key: 'Name', val: [document.getElementById('fname').value, document.getElementById('lname').value].filter(Boolean).join(' ') },
+      { key: 'Email', val: document.getElementById('email').value },
+      { key: 'Age / Height / Weight', val: [document.getElementById('age').value + ' yrs', document.getElementById('height').value, document.getElementById('weight').value + ' lbs'].filter(v => v && v !== ' lbs' && v !== ' yrs').join(' · ') },
+      { key: 'Trade', val: chipSelections['trade'] || '—' },
+      { key: 'Hours on Job', val: document.getElementById('jobHours').value || '—' },
+      { key: 'Days/Week', val: chipSelections['days'] || '—' },
+      { key: 'Shift Start', val: chipSelections['shift'] || '—' },
+      { key: 'Main Goal', val: chipSelections['goal'] || '—' },
+      { key: 'End-of-Shift Energy', val: scaleSelections['energy'] ? scaleSelections['energy'] + ' / 5' : '—' },
+      { key: 'Recovery Score', val: scaleSelections['recovery'] ? scaleSelections['recovery'] + ' / 5' : '—' },
+      { key: 'Current Diet', val: chipSelections['diet'] || '—' },
+      { key: 'Daily Water', val: document.getElementById('water').value || '—' },
+    ];
+    const grid = document.getElementById('summaryGrid');
+    grid.innerHTML = items.map(i => `
+      <div class="summary-item">
+        <div class="summary-key">${i.key}</div>
+        <div class="summary-val">${i.val || '—'}</div>
+      </div>
+    `).join('');
+  }
+
+  // ── PASTE YOUR APPS SCRIPT URL HERE AFTER DEPLOYING ──────────────────────
+  const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzjl8q0TvzdpD4CdA2l_Rpbzorm_ZNvqp9CLrZVfPxr0Z0Pt0H712qQ0MmM0MsX2gVatw/exec';
+  // ──────────────────────────────────────────────────────────────────────────
+
+  async function submitForm() {
+    const submitBtn = document.querySelector('#step5 .btn-next');
+    submitBtn.textContent = 'Submitting...';
+    submitBtn.disabled = true;
+
+    const data = {
+      firstName:     document.getElementById('fname').value,
+      lastName:      document.getElementById('lname').value,
+      email:         document.getElementById('email').value,
+      phone:         document.getElementById('phone').value,
+      age:           document.getElementById('age').value,
+      height:        document.getElementById('height').value,
+      weight:        document.getElementById('weight').value,
+      trade:         chipSelections['trade'] || '',
+      jobHours:      document.getElementById('jobHours').value,
+      daysPerWeek:   chipSelections['days'] || '',
+      shiftStart:    chipSelections['shift'] || '',
+      mainGoal:      chipSelections['goal'] || '',
+      energyScore:   scaleSelections['energy'] || '',
+      recoveryScore: scaleSelections['recovery'] || '',
+      injuries:      document.getElementById('injuries').value,
+      diet:          chipSelections['diet'] || '',
+      eatWhere:      chipSelections['eatwhere'] || '',
+      restrictions:  chipSelections['restrict'] || '',
+      water:         document.getElementById('water').value,
+      foodNotes:     document.getElementById('foodNotes').value,
+      extraNotes:    document.getElementById('extraNotes').value,
+      submittedAt:   new Date().toLocaleString()
+    };
+
+    try {
+      await fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Apps Script requires no-cors
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (err) {
+      console.warn('Submission error (may still have succeeded):', err);
+    }
+
+    // Show complete screen regardless — no-cors means we can't read the response
+    document.getElementById('step5').classList.remove('active');
+    document.getElementById('completeScreen').classList.add('active');
+    document.getElementById('progressBar').querySelectorAll('.prog-seg').forEach(s => s.classList.add('active'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
